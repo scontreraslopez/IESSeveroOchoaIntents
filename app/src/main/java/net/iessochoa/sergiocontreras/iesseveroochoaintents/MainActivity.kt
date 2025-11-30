@@ -81,15 +81,6 @@ fun IESSeveroOchoaIntents() {
 
     val context = LocalContext.current
 
-    // Launcher especial para la cámara en Compose
-    // (En este ejemplo solo abre la cámara y captura la miniatura, no guardamos la foto)
-    val cameraLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.TakePicturePreview()
-    ) { bitmap ->
-        // Aquí recibirías la foto (bitmap) si quisieras mostrarla
-        // Por ahora no hacemos nada, solo cumplimos el objetivo de abrirla
-    }
-
     val uriHandler = LocalUriHandler.current
     val url = "https://portal.edu.gva.es/03013224/"
     val phoneNumber = "+34966912260"
@@ -98,6 +89,7 @@ fun IESSeveroOchoaIntents() {
     val encodedAddress = URLEncoder.encode(address, "UTF-8")
     val geoUri = "geo:0,0?q=$encodedAddress"
 
+    /* Esto lo sacas de la URL que tienes en google maps */
     val latitude = "38.2794548"
     val longitude = "-0.7180523"
     val zoom = "16.5"
@@ -119,7 +111,7 @@ fun IESSeveroOchoaIntents() {
     val encodedBody = URLEncoder.encode(body, "UTF-8")
 
 
-    // --- NUEVO CÓDIGO PARA PERMISOS Y UBICACIÓN ---
+    // --- CÓDIGO PARA PERMISOS Y UBICACIÓN ---
 
     // 1. Preparamos el lanzador de la petición de permisos.
     // Este se encargará de mostrar el diálogo al usuario y recibir su respuesta.
@@ -260,7 +252,7 @@ fun IESSeveroOchoaIntents() {
 
 fun sendWhatsAppMessage(context: Context, phoneNumber: String, message: String) {
     // 1. El número de teléfono debe estar en formato internacional (p. ej., 34 para España)
-    //    sin el '+' ni espacios.
+    //    sin el '+' ni espacios. Así que lo transformamos eliminando esos caracteres.
     val internationalFormatNumber = phoneNumber.replace("+", "").replace(" ", "")
     // 2. Codificamos el mensaje para que sea seguro en una URL
     val encodedMessage = URLEncoder.encode(message, "UTF-8")
@@ -277,7 +269,7 @@ fun sendWhatsAppMessage(context: Context, phoneNumber: String, message: String) 
         context.startActivity(intent)
     } catch (e: ActivityNotFoundException) {
         // Aquí capturamos si NO tiene WhatsApp instalado
-        // Opcional: Podrías intentar con WhatsApp Business aquí si falla el normal
+        // No tiene en cuenta WhatsApp Business, que es un paquete diferente.
         Toast.makeText(context, "WhatsApp no está instalado", Toast.LENGTH_SHORT).show()
     }
 }
